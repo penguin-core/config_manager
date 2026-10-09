@@ -25,6 +25,11 @@ run_tmux_sessionizer(){
 	~/.config/tmux/scripts/tmux_sessionizer.zsh
 }
 
+run_fzf_open(){
+	~/config_manager/utility_scripts/fzf_open.zsh
+}
+
 # keybind(s)
 
 bindkey -s ^f "run_tmux_sessionizer\n"
+bindkey -s ^o "run_fzf_open\n"
