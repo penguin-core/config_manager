@@ -1,35 +1,17 @@
-# command aliases
+# Define aliases for commands
 
 alias ls="ls --color"
+alias ll="ls -lah"
 alias nq="networkQuality"
+alias reload="exec zsh -l"
 
-# Neovim alias
+# Define aliases for neovim
+# DEPENDENCIES: neovim
 
 alias n="nvim ."
 
-# directory aliases
+# Define aliases for directories
 
 alias ..="cd .."
 alias ...="cd ../.."
 alias ....="cd ../../.."
-
-alias pd="cd -"
-
-# function command(s)
-
-mkcd() {
-	mkdir -p -- "$1" && cd -- "$1"
-}
-
-run_tmux_sessionizer(){
-	~/.config/tmux/scripts/tmux_sessionizer.zsh
-}
-
-run_fzf_open(){
-	~/config_manager/utility_scripts/fzf_open.zsh
-}
-
-# keybind(s)
-
-bindkey -s ^f "run_tmux_sessionizer\n"
-bindkey -s ^o "run_fzf_open\n"

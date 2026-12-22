@@ -1,57 +1,75 @@
-# Configure how terminal looks
+# Configure how terminal prompt looks
 
-# * `tput` accesses the terminal capabilities (defined in terminfo database).
-# * `setaf` stands for "set ANSI foreground", and it changes the text color.
-# * numder at the end is the argument passed to `setaf`, and it represents a ANSI color.
+# DEPENDENCIES: git, nerd font (for branch icon)
+
+# * `%F{number}` is zsh's prompt escape for setting the text color, and `%f` resets it.
+# * zsh knows these take up no space, so it measures the prompt's width correctly.
+# * the number represents an ANSI color.
 # * for more info on which color these color-codes represent check:
 #       https://hexdocs.pm/color_palette/color_groups.html
 
+dir_color='%F{75}'
+branch_color='%F{176}'
+git_indicators_color='%F{215}'
+success_color='%F{178}'
+error_color='%F{203}'
 
-dir_color=$(tput setaf 73)
-branch_color=$(tput setaf 133)
-git_indicators_color=$(tput setaf 211)
-icon_color=$(tput setaf 178);
+reset='%f' # resets the text color to its default
 
-reset=$(tput sgr0); # resets all attributes (colors, bold, etc.) to their default
-
-# utf code for icons (need nerd font)
-right_angle='\uf105'
-git_branch_icon='\uf418'
+# icons
+check='✔'
+cross='✘'
+git_branch_icon=$'\uf418'
 
 # find and show git related info if in git repository
-function git_info() {
-  # check if inside git repository
-  git rev-parse --is-inside-work-tree &>/dev/null || return
+git_info() {
+	# one git call reports everything needed; it fails when not inside git repository
+	# `--no-optional-locks` keeps the prompt from interfering with other git commands
+	# `core.fsmonitor=false` stops a repository's own settings from running a program here
+	local git_output
+	git_output=$(git -c core.fsmonitor=false --no-optional-locks status --porcelain=v2 --branch 2>/dev/null) || return
 
-  # find branch name OR if in detached mode return short commit hash
-  local branch
-  branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)
+	local line branch commit
+	local -i staged=0 unstaged=0 untracked=0 conflict=0 ahead=0 behind=0
+	for line in "${(@f)git_output}"; do
+		case "$line" in
+			'# branch.oid '*) commit=${line#'# branch.oid '} ;;
+			'# branch.head '*) branch=${line#'# branch.head '} ;;
+			'# branch.ab '*) # looks like: # branch.ab +<ahead> -<behind>
+				ahead=${${line#*+}%% *}
+				behind=${line##*-}
+				;;
+			[12]' '*) # changed file: 3rd character is staged state, 4th is unstaged state
+				[[ "${line[3]}" == . ]] || staged+=1
+				[[ "${line[4]}" == . ]] || unstaged+=1
+				;;
+			'u '*) conflict+=1 ;;
+			'? '*) untracked+=1 ;;
+		esac
+	done
 
-  # presence flags to represent git info(s)
-  local indicators=""
+	# in detached mode show short commit hash instead of branch name
+	[[ "$branch" == '(detached)' ]] && branch=${commit[1,7]}
+	branch=${branch//\%/%%} # keep `%` in branch name from being read as a prompt escape
 
-  git diff --cached --quiet || indicators+='+' # stagged file(s)
-  git diff --quiet || indicators+='~' # unstagged file(s)
-  [[ -n $(git ls-files --others --exclude-standard) ]] && indicators+='?' # untracked file(s)
-  [[ -n $(git diff --name-only --diff-filter=U) ]] && indicators+='!' # file(s) with conflict
+	# symbols and counts to represent git info(s)
+	local -a indicators
+	(( staged )) && indicators+=("+$staged") # staged file(s)
+	(( unstaged )) && indicators+=("~$unstaged") # unstaged file(s)
+	(( untracked )) && indicators+=("?$untracked") # untracked file(s)
+	(( conflict )) && indicators+=("!$conflict") # file(s) with conflict
+	(( ahead )) && indicators+=("↑$ahead") # commit(s) ahead of upstream
+	(( behind )) && indicators+=("↓$behind") # commit(s) behind upstream
 
-  # ahead/behind from remote
-  local remote ahead behind
-  remote=$(git rev-parse --abbrev-ref --symbolic-full-name @{u} 2>/dev/null)
-  if [[ -n $remote ]]; then
-    ahead=$(git rev-list --left-right --count HEAD...$remote 2>/dev/null | awk '{print $1}')
-    behind=$(git rev-list --left-right --count HEAD...$remote 2>/dev/null | awk '{print $2}')
-    [[ $ahead -gt 0 ]] && indicators+='↑' # commit(s) ahead of upstream
-    [[ $behind -gt 0 ]] && indicators+='↓' # commit(s) behind upstream
-  fi
-
-  # format output
-  local git_info="on ${branch_color}${git_branch_icon} $branch ${git_indicators_color}[$indicators]"
-  echo $git_info
+	# format output, with brackets only when there is something to show
+	local git_info="on ${branch_color}${git_branch_icon} $branch"
+	(( $#indicators )) && git_info+=" ${git_indicators_color}[${(j: :)indicators}]"
+	print -r -- "$git_info"
 }
 
-dir_path=(%2~) # find the path to current dir and show only 2 trailing directory
+dir_path='%2~' # find the path to current dir and show only 2 trailing directory
 setopt prompt_subst
+# %(?.x.y) uses x if the last command succeeded, y if it failed
 PROMPT='
 ${dir_color}${dir_path}${reset} $(git_info)${reset}
-${icon_color}$(printf ${right_angle})${reset} '
+%(?.${success_color}${check}.${error_color}${cross})${reset} '

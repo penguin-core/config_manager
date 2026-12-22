@@ -60,6 +60,12 @@ brew bundle
 brew bundle check
 ```
 
+Neovim and the branch icon in the prompt need Nerd Font symbols. Rex includes them, so nothing extra is needed there. If icons show as boxes in another terminal, install them:
+
+```bash
+brew install --cask font-symbols-only-nerd-font
+```
+
 ### 7. Link configs
 
 If Homebrew created `~/.zprofile`, move it out of the way first:
@@ -71,8 +77,16 @@ mv ~/.zprofile ~/.zprofile.pre-stow 2>/dev/null || true
 Then:
 
 ```bash
-stow zsh tmux ghostty nvim hammerspoon
+stow zsh nvim hammerspoon
 exec zsh -l
+```
+
+Configs for tools not in regular use are kept in this repo but are not in the Brewfile. Install the tool first, then link its config:
+
+```bash
+stow tmux
+stow ghostty
+stow alacritty
 ```
 
 Once everything works:
@@ -91,5 +105,5 @@ exec zsh -l
 
 ### 9. Finish setup
 
-- Grant Accessibility permission to Hammerspoon and Rectangle.
+- Grant Accessibility permission to Hammerspoon.
 - Open Neovim once and let Lazy/Mason finish installing plugins and tools.

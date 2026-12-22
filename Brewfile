@@ -8,7 +8,7 @@ brew "bat"
 brew "fd"
 brew "fzf"
 brew "ripgrep"
-brew "tmux"
+brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 
 # Editor
@@ -27,9 +27,7 @@ brew "make"
 brew "pkgconf"
 
 # Applications
-cask "ghostty"
 cask "firefox"
 cask "hammerspoon"
-cask "rectangle"
 cask "visual-studio-code"
 cask "zotero"

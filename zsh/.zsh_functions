@@ -1,0 +1,70 @@
+# Define functions
+
+# create a directory and cd to it
+mkcd() {
+	mkdir -p -- "$1" && cd -- "$1"
+}
+
+# Define widgets (run by keybinds, and keep what is already typed)
+
+# directories searched by fuzzy-open-widget
+open_dirs_to_search=(
+	~/Desktop
+	~/Downloads
+	~/Documents
+)
+
+# fuzzy find file(s) or directories inside open_dirs_to_search and open them
+# DEPENDENCIES: fd, fzf
+# fd skips hidden files and directories such as .git
+# the list starts at the bottom, so tab moves up to the next item
+fuzzy-open-widget() {
+	local selected_paths
+	selected_paths=$(fd . "${open_dirs_to_search[@]}" | fzf \
+		--scheme=path \
+		--multi \
+		--header='enter: open | tab: select | ctrl-r: show in finder' \
+		--bind='tab:toggle+up,shift-tab:toggle+down' \
+		--bind='ctrl-r:execute-silent(open -R {})')
+
+	# fzf prints one selected path per line
+	if [[ -n "$selected_paths" ]]; then
+		open "${(@f)selected_paths}"
+	fi
+	zle reset-prompt
+}
+zle -N fuzzy-open-widget
+
+# directories searched by fuzzy-cd-widget
+cd_dirs_to_search=(
+	~/config_manager
+	~/dev
+)
+
+# fuzzy find a directory inside cd_dirs_to_search and cd to it
+# DEPENDENCIES: fd, fzf
+# --no-require-git makes fd respect .gitignore files outside git repositories too
+fuzzy-cd-widget() {
+	local selected_dir
+	selected_dir=$({
+		# fd only lists what is inside these directories, so add the directories themselves
+		print -rl -- "${cd_dirs_to_search[@]}"
+		fd --type d --hidden --no-require-git --exclude .git . "${cd_dirs_to_search[@]}"
+	} | fzf)
+
+	if [[ -n "$selected_dir" ]]; then
+		cd -- "$selected_dir"
+	fi
+	zle reset-prompt
+}
+zle -N fuzzy-cd-widget
+
+# edit the current command in EDITOR
+autoload -Uz edit-command-line
+zle -N edit-command-line
+
+# Set keybinds
+
+bindkey '^f' fuzzy-cd-widget
+bindkey '^o' fuzzy-open-widget
+bindkey '^x^e' edit-command-line
