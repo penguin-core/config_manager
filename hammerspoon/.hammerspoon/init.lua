@@ -1,90 +1,50 @@
-local appMod = { "ctrl", "cmd" }
+-- This entire Hammerspoon config was written by Claude Opus 5.6.
+--
+-- Hammerspoon entry point. Hammerspoon runs this file at launch and on reload.
+--
+-- Two keyboard layers, each held with the right thumb:
+--   Right Command + key  ->  launch or focus an application
+--   Right Option  + key  ->  move or resize the focused window
+--
+-- Where things live:
+--   config.lua                which key does what (the file to edit day to day)
+--   modules/keyboard.lua      detects the layers and runs the matching action
+--   modules/applications.lua  what the application actions do
+--   modules/windows.lua       what the window actions do
+--
+-- Troubleshooting: errors appear in the Hammerspoon Console (menu bar icon >
+-- Console). If no shortcut works at all, check that Hammerspoon still has the
+-- Accessibility permission in System Settings > Privacy & Security.
 
-hs.hotkey.bind(appMod, "0", function()
-	local finder = hs.application.get("Finder")
-
-	if finder then
-		for _, window in ipairs(finder:allWindows()) do
-			if window:isStandard() then
-				hs.application.launchOrFocus("Finder")
-				return
-			end
+-- Reload automatically whenever a .lua file in this directory is saved.
+--
+-- * It comes first so that, if a later line fails, the watcher is already
+--   running and saving the fix reloads the config.
+-- * It is deliberately global. Lua may garbage-collect a local once this file
+--   finishes running, which would silently stop the watcher.
+-- * ~/.hammerspoon is a symlink (created by stow), so pathToAbsolute resolves
+--   it to the real directory, where the file changes actually happen.
+-- * Only .lua files count, so editor swap and temporary files are ignored.
+configWatcher = hs.pathwatcher.new(hs.fs.pathToAbsolute(hs.configdir), function(paths)
+	for _, path in ipairs(paths) do
+		if path:match("%.lua$") then
+			hs.reload()
+			return
 		end
 	end
-
-	hs.execute('open "$HOME/Desktop"')
 end)
+configWatcher:start()
 
-hs.hotkey.bind(appMod, "Left", function()
-	hs.application.launchOrFocus("Ghostty")
-end)
+-- require("modules.keyboard") loads modules/keyboard.lua, and so on.
+local config = require("config")
+local keyboard = require("modules.keyboard")
+local applications = require("modules.applications")
+local windows = require("modules.windows")
 
-hs.hotkey.bind(appMod, "Up", function()
-	hs.application.launchOrFocus("Safari")
-end)
-
-hs.hotkey.bind(appMod, "Down", function()
-	hs.application.launchOrFocus("Firefox")
-end)
-
-hs.hotkey.bind(appMod, "Right", function()
-	hs.application.launchOrFocus("Preview")
-end)
-
-hs.hotkey.bind(appMod, "k", function()
-	local app = hs.application.get("Stickies")
-
-	if app then
-		app:activate(true)
-	else
-		hs.application.launchOrFocus("Stickies")
-	end
-end)
-
-hs.hotkey.bind(appMod, "n", function()
-	hs.application.launchOrFocus("Notes")
-end)
-
-hs.hotkey.bind(appMod, "c", function()
-	hs.application.launchOrFocus("Calendar")
-end)
-
-hs.hotkey.bind(appMod, "o", function()
-	hs.application.launchOrFocus("Microsoft Outlook")
-end)
-
-hs.hotkey.bind(appMod, "m", function()
-	hs.application.launchOrFocus("Microsoft Teams")
-end)
-
-hs.hotkey.bind(appMod, "v", function()
-	hs.application.launchOrFocus("Visual Studio Code")
-end)
-
-hs.hotkey.bind(appMod, "z", function()
-	hs.application.launchOrFocus("Zotero")
-end)
-
-----------------------------------------------------------
-local tempAppKey = "temporaryApp"
-
--- Assign the currently focused app
-hs.hotkey.bind(appMod, "8", function()
-	local app = hs.application.frontmostApplication()
-
-	if app then
-		hs.settings.set(tempAppKey, app:bundleID())
-		hs.alert.show("Temporary app: " .. app:name())
-	end
-end)
-
--- Open/focus the assigned temporary app
-hs.hotkey.bind(appMod, "9", function()
-	local bundleID = hs.settings.get(tempAppKey)
-
-	if bundleID then
-		hs.application.launchOrFocusByBundleID(bundleID)
-	else
-		hs.alert.show("No temporary app assigned")
-	end
-end)
+-- Each bindings() call turns its part of config.lua into a table of
+-- key -> function. The keyboard module only looks up a key and calls the
+-- function; it knows nothing about applications or windows.
+keyboard.start({
+	applications = applications.bindings(config),
+	windows = windows.bindings(config),
+})
