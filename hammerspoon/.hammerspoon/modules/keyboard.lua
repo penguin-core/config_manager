@@ -1,9 +1,9 @@
 -- Detects the two keyboard layers and runs the action for the pressed key.
 --
--- Why an event tap instead of hs.hotkey: hs.hotkey can't tell the left and right
--- modifier keys apart. An event tap sees every key press before other
--- applications do, including which physical modifier is held. That leaves the
--- left-hand modifiers free for normal use.
+-- It uses an event tap, which sees every key press before other applications do,
+-- including whether the left or right modifier is held (hs.hotkey can't tell
+-- them apart). Only the right-hand modifiers trigger the layers; the left-hand
+-- ones work normally.
 --
 -- The callback below therefore runs on every key press and release. It returns:
 --   true   block the event, so no application receives it
@@ -25,11 +25,11 @@ local autorepeat = hs.eventtap.event.properties.keyboardEventAutorepeat
 -- Every event carries a number whose bits show which modifiers are held. macOS
 -- gives the left and right keys separate bits:
 --
---   0x01 left ctrl     0x08 left command     0x20 left option
---   0x02 left shift    0x10 right command    0x40 right option
---   0x04 right shift                         0x2000 right ctrl
---
--- Avoid right shift as a layer key: it would block typing capitals with it.
+--             left    right
+--   control   0x01    0x2000
+--   shift     0x02    0x04
+--   command   0x08    0x10
+--   option    0x20    0x40
 local rightCommand = 0x10
 local rightOption = 0x40
 local allModifiers = 0x207F -- all of the bits above combined
