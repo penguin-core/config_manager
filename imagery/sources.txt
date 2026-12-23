@@ -1,0 +1,8 @@
+after_hours: GPT 6.3 Astra
+coding_penguin: ChatGPT (forgot the model name)
+dancing_penguin: Original picture
+drift: GPT 6.3 Astra
+dryhope_white_oak: Unknown (forgot the download source)
+last_train: GPT 6.3 Astra
+midcentury_penguin: GPT 6.3 Astra
+mountain_river_sunset: Unknown (forgot the download source)
