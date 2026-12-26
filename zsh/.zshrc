@@ -29,5 +29,7 @@ source "$HOMEBREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 source "$HOMEBREW_PREFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
 
 # Add directories to path (-U drops duplicate entries)
+# llvm comes first, so that clang is the one from homebrew instead of apple's
+# DEPENDENCIES: llvm
 typeset -U path PATH
-export PATH="$PATH:$HOME/.local/bin"
+export PATH="$HOMEBREW_PREFIX/opt/llvm/bin:$PATH:$HOME/.local/bin"

@@ -6,10 +6,7 @@ vim.pack.add({
 })
 
 -- Let Neovim find the tools that come with Homebrew's LLVM (clangd, clang-format, mlir-lsp-server,
--- etc.). Homebrew installs them in the following folder, but the terminal doesn't look there for
--- commands (the folder is not in PATH), so Neovim can't find them either.
--- NOTE: Must add the folder to the end of PATH. Neovim uses the first match, so if it is added to
--- the start, Homebrew's clang will be used inside Neovim instead of the default one from Apple.
+-- etc.), even when it is not started from the terminal (.zshrc adds the same folder to PATH)
 local llvm_path = "/opt/homebrew/opt/llvm/bin"
 vim.env.PATH = vim.env.PATH .. ":" .. llvm_path
 
