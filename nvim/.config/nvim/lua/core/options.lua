@@ -39,7 +39,7 @@ vim.o.signcolumn = "yes"
 vim.o.updatetime = 250 -- default 4000 ms
 
 -- Decrease mapped sequence wait time i.e. time neovim waits for a mapped sequence to complete
-vim.o.timeoutlen = 500 -- default 1000 ms
+vim.o.timeoutlen = 750 -- default 1000 ms
 
 -- Configure how new splits should be opened
 vim.o.splitright = true
