@@ -25,6 +25,7 @@ conform.setup({
 		cpp = { "clang-format" },
 		go = { "goimports" },
 		rust = { "rustfmt" },
+		zig = { "zigfmt" },
 		python = { "ruff_organize_imports", "ruff_format" },
 		lua = { "stylua" },
 	},

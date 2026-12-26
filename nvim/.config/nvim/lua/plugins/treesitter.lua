@@ -28,6 +28,7 @@ require("nvim-treesitter").install({
 	"go",
 	"gomod",
 	"rust",
+	"zig",
 	"python",
 	"lua",
 	"bash",

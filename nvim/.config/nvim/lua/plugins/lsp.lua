@@ -24,6 +24,7 @@ local servers = {
 	clangd = "clangd",
 	gopls = "gopls",
 	rust_analyzer = "rust-analyzer",
+	zls = "zls",
 	ty = "ty",
 	ruff = "ruff",
 	lua_ls = "lua-language-server",

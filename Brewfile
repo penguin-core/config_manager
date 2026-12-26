@@ -23,6 +23,7 @@ brew "ty" # Python language server (types, go to definition)
 brew "ruff" # Python linter and formatter
 brew "lua-language-server" # Lua language server
 brew "stylua" # Lua formatter
+brew "zls" # Zig language server
 # NOTE: clangd, clang-format and the MLIR/TableGen language servers come with llvm (see below)
 
 # Languages / compilers
@@ -30,6 +31,7 @@ brew "go"
 brew "python"
 brew "llvm"
 brew "gcc"
+brew "zig"
 
 # Build tools
 brew "cmake"
