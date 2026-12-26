@@ -5,6 +5,54 @@ mkcd() {
 	mkdir -p -- "$1" && cd -- "$1"
 }
 
+# view the assembly (asm) or LLVM IR (ir) of a C, C++ or Rust file in Neovim
+# DEPENDENCIES: neovim, llvm, rustc (only for Rust)
+# uses clang from Homebrew's llvm, which is newer than Apple's and supports more processors
+#
+# usage: asm|ir <file> [compiler options]
+#   asm main.c                              assembly, optimized with -O2
+#   ir main.c                               LLVM IR, optimized with -O2
+#   asm main.c -O0                          not optimized, easier to compare with the code
+#   asm main.cpp -std=c++20 -I include      any other compiler options
+#
+# use another version of clang (install it first, for example: brew install llvm@22)
+#   LLVM=22 asm main.c
+#
+# assembly for another processor (default is ARM, the processor of this Mac)
+#   asm main.c --target=x86_64-apple-macos -masm=intel      x86, Intel style
+#   asm main.c --target=x86_64-apple-macos                  x86, AT&T style
+#   asm add.c --target=riscv64                              RISC-V (no #include <stdio.h>, etc.)
+#
+# LLVM IR before any optimization, to run the passes yourself with opt
+#   ir main.c -Xclang -disable-llvm-passes
+#
+# Rust has different options (for projects with a Cargo.toml, use cargo-show-asm instead)
+#   asm main.rs -C opt-level=0              not optimized
+#   asm lib.rs --crate-type lib             file without a main function (shows pub functions)
+#
+# inside Neovim, use `:w main.s` or `:w main.ll` to keep the result
+asm() { view-compiled asm "$@" }
+ir() { view-compiled llvm "$@" }
+
+view-compiled() {
+	local filetype=$1 file=$2 output
+	local llvm_path=/opt/homebrew/opt/llvm${LLVM:+@$LLVM}/bin
+	local clang_emit=(-S) rust_emit=asm
+	if [[ $filetype == llvm ]]; then
+		clang_emit=(-S -emit-llvm) rust_emit=llvm-ir
+	fi
+
+	# "|| return" stops here if the code does not compile
+	case $file in
+		*.c) output=$($llvm_path/clang $clang_emit -O2 "${@:3}" -o - "$file") || return ;;
+		*.cpp | *.cc) output=$($llvm_path/clang++ $clang_emit -O2 "${@:3}" -o - "$file") || return ;;
+		*.rs) output=$(rustc --edition 2024 --emit $rust_emit -C opt-level=2 "${@:3}" -o - "$file") || return ;;
+		*) echo "usage: asm|ir <file.c|file.cpp|file.rs> [compiler options]"; return 1 ;;
+	esac
+
+	print -r -- "$output" | nvim -c "set filetype=$filetype nomodified" -
+}
+
 # Define widgets (run by keybinds, and keep what is already typed)
 
 # directories searched by fuzzy-open-widget
