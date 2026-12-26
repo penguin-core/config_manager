@@ -19,6 +19,7 @@ brew "neovim"
 brew "tree-sitter-cli" # builds the treesitter parsers
 brew "gopls" # Go language server
 brew "goimports" # Go formatter, also organizes the imports
+brew "gofumpt" # Go formatter, stricter than the default one (gofmt)
 brew "ty" # Python language server (types, go to definition)
 brew "ruff" # Python linter and formatter
 brew "lua-language-server" # Lua language server

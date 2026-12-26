@@ -23,7 +23,7 @@ conform.setup({
 	formatters_by_ft = {
 		c = { "clang-format" },
 		cpp = { "clang-format" },
-		go = { "goimports" },
+		go = { "goimports", "gofumpt" },
 		rust = { "rustfmt" },
 		zig = { "zigfmt" },
 		python = { "ruff_organize_imports", "ruff_format" },
