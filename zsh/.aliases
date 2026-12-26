@@ -8,6 +8,7 @@ alias nq="networkQuality"
 # DEPENDENCIES: neovim
 
 alias n="nvim ."
+alias nkeys="nvim -R ~/.config/nvim/KEYMAPS.md" # quick reference (-R: read-only)
 
 # Define aliases for directories
 
