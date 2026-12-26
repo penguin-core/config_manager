@@ -25,6 +25,7 @@ brew "ruff" # Python linter and formatter
 brew "lua-language-server" # Lua language server
 brew "stylua" # Lua formatter
 brew "zls" # Zig language server
+brew "lldb" # debugger for C, C++, Rust and Zig
 # NOTE: clangd, clang-format and the MLIR/TableGen language servers come with llvm (see below)
 
 # Languages / compilers

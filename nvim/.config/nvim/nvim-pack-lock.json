@@ -37,6 +37,14 @@
       "rev": "017e1379c5a2670f4556de5354c2b8598976cb5e",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
+    "nvim-dap": {
+      "rev": "844fb68fb8716fb85e68e133668f4f195ac7aa5f",
+      "src": "https://github.com/mfussenegger/nvim-dap"
+    },
+    "nvim-dap-view": {
+      "rev": "e5a14a9dbbf8ffe53b590adcc097a8e7f3dd4d60",
+      "src": "https://github.com/igorlfs/nvim-dap-view"
+    },
     "nvim-lspconfig": {
       "rev": "f8af3741eff36b4034edcf7f624e461ce3e0d055",
       "src": "https://github.com/neovim/nvim-lspconfig"

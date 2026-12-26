@@ -27,5 +27,6 @@ require("plugins.lazydev") -- Lua language server setup for Neovim config
 require("plugins.blink") -- Completion and snippets
 require("plugins.conform") -- Format code
 require("plugins.gitsigns") -- Git signs, stage, reset, blame, etc.
+require("plugins.dap") -- Debugger (breakpoints, go through the code line by line, etc.)
 require("plugins.render_markdown") -- Make markdown files easier to read
 require("plugins.vim_sleuth") -- Detect the indentation of a file
