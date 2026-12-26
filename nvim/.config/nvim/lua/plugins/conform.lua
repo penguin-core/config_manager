@@ -1,39 +1,50 @@
 -- Helps with (auto)formatting the code
-return {
-	"stevearc/conform.nvim",
-	event = { "BufWritePre" },
-	cmd = { "ConformInfo" },
-	keys = {
-		{
-			"<leader>f",
-			function()
-				-- "fallback": LSP formatting is used when no other formatters are available
-				require("conform").format({ lsp_format = "fallback" })
-			end,
-			desc = "format buffer",
-		},
-	},
-	opts = {
-		notify_on_error = true,
-		notify_no_formatters = true,
+-- DEPENDENCIES: formatters (see Brewfile)
+vim.pack.add({
+	{ src = "https://github.com/stevearc/conform.nvim" },
+})
 
-		-- Enable auto format
-		format_on_save = {
-			-- Time in millisecond to block for formatting. No effect if async = true
-			timeout_ms = 500,
-			-- Configure if and when LSP should be used for formatting
-			-- "fallback": LSP formatting is used when no other formatters are available
-			lsp_format = "fallback",
-		},
-		formatters_by_ft = {
-			-- Make sure the following stuffs are in `mason-tool-installer` ensure install
-			-- (see `nvim_lspconfig.lua` file)
-			lua = { "stylua" },
-			c = { "clang-format" },
-			cpp = { "clang-format" },
-			go = { "goimports", "gofmt" },
-			rust = { "rustfmt" },
-			python = { "ruff_organize_imports", "ruff_format" },
-		},
+local conform = require("conform")
+
+vim.g.format_on_save = true
+
+conform.setup({
+	default_format_opts = {
+		-- "fallback": LSP formatting is used when no other formatters are available
+		lsp_format = "fallback",
 	},
-}
+
+	format_on_save = function()
+		if vim.g.format_on_save then
+			return { timeout_ms = 1000 } -- time in milliseconds to block for formatting
+		end
+	end,
+
+	formatters_by_ft = {
+		c = { "clang-format" },
+		cpp = { "clang-format" },
+		go = { "goimports" },
+		rust = { "rustfmt" },
+		python = { "ruff_organize_imports", "ruff_format" },
+		lua = { "stylua" },
+	},
+})
+
+vim.keymap.set({ "n", "x" }, "<leader>f", conform.format, { desc = "Format buffer or selection" })
+
+-- Toggle format on save
+vim.keymap.set("n", "<leader>tf", function()
+	vim.g.format_on_save = not vim.g.format_on_save
+	vim.print(vim.g.format_on_save and "Format on save enabled!!!" or "Format on save disabled!!!")
+end, { desc = "Toggle format on save" })
+
+-- Save once without formatting (write, no format)
+vim.api.nvim_create_user_command("Wnf", function()
+	local format_on_save = vim.g.format_on_save
+	vim.g.format_on_save = false
+	local ok, err = pcall(vim.cmd.write)
+	vim.g.format_on_save = format_on_save
+	if not ok then
+		vim.notify(err, vim.log.levels.ERROR)
+	end
+end, { desc = "Save without formatting" })

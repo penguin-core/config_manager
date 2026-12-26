@@ -1,12 +1,7 @@
--- Plugin that properly configures LuaLS for editiong Neovim config by lazily updating
--- workspace libraries
-return {
-	"folke/lazydev.nvim",
-	ft = "lua", -- Only load on lua files
-	opts = {
-		library = {
-			-- Load luvit types when the `vim.uv` word is found
-			{ path = "${3rd}/luv/library", words = { "vim%.uv" } },
-		},
-	},
-}
+-- Plugin that properly configures Lua language server for editing Neovim config, so that it knows
+-- about Neovim's functions (`vim.*`) and the installed plugins
+vim.pack.add({
+	{ src = "https://github.com/folke/lazydev.nvim" },
+})
+
+require("lazydev").setup()

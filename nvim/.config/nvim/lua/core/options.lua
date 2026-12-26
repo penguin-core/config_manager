@@ -1,70 +1,72 @@
-vim.opt.termguicolors = true
-
 -- Set tabstops
-vim.opt.tabstop = 4 -- number of spaces that a tab character (\t) represents
-vim.opt.softtabstop = 4 -- number of spaces a tab key press inserts or backspace removes when editing
-vim.opt.shiftwidth = 4 -- number of spaces used for each level of indentation
+vim.o.tabstop = 4 -- number of spaces that a tab character (\t) represents
+vim.o.shiftwidth = 4 -- number of spaces used for each level of indentation
+vim.o.softtabstop = -1 -- number of spaces tab inserts or backspace removes (-1 = use shiftwidth)
+vim.o.expandtab = true -- insert spaces instead of a tab character when pressing tab
 
 -- Make line numbers default
-vim.opt.number = true
+vim.o.number = true
 
 -- Add relative line numbers to help with jumping
-vim.opt.relativenumber = true
-
--- Enable mouse mode (can be useful for resizing splits for example!)
-vim.opt.mouse = "a"
-
--- Don't show the current mode
--- Statusline plugin shows the mode
-vim.opt.showmode = false
+vim.o.relativenumber = true
 
 -- Sync clipboard between OS and Neovim
-vim.opt.clipboard = "unnamedplus"
+vim.o.clipboard = "unnamedplus"
 
 -- Enable break-indent
 -- Makes wrapped lines align with the indentation of the original line
-vim.opt.breakindent = true
+vim.o.breakindent = true
+
+-- Wrap long lines between words instead of in the middle of a word
+vim.o.linebreak = true
 
 -- Save undo history (enables undo even after you quit and reopen file)
-vim.opt.undofile = true
+vim.o.undofile = true
+
+-- Ask to save unsaved changes instead of showing an error (when using `:q` for example!)
+vim.o.confirm = true
 
 -- Case-insensitive searching unless \C or one or more capital letters is in the search term
-vim.opt.ignorecase = true
-vim.opt.smartcase = true
+vim.o.ignorecase = true
+vim.o.smartcase = true
 
 -- Keep signcolumn on by default
-vim.opt.signcolumn = "yes"
+vim.o.signcolumn = "yes"
 
 -- Decrease update time
 -- If this many milliseconds nothing is typed the swap file will be written to disk.
 -- Also used for the `CursorHold` autocommand event.
-vim.opt.updatetime = 250 -- default 4000 ms
+vim.o.updatetime = 250 -- default 4000 ms
 
 -- Decrease mapped sequence wait time i.e. time neovim waits for a mapped sequence to complete
-vim.opt.timeoutlen = 500 -- default 1000 ms
+vim.o.timeoutlen = 500 -- default 1000 ms
 
 -- Configure how new splits should be opened
-vim.opt.splitright = true
-vim.opt.splitbelow = true
+vim.o.splitright = true
+vim.o.splitbelow = true
+
+-- Keep the text on the same screen line when opening, closing or resizing horizontal splits
+vim.o.splitkeep = "screen"
 
 -- Sets how neovim will display certain whitespace characters in the editor
-vim.opt.list = true
-vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
+vim.o.list = true
+vim.o.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
 -- Preview substitutions live, as you type
-vim.opt.inccommand = "split"
+vim.o.inccommand = "split"
 
 -- Highlight the entire line where the cursor is currently positioned
-vim.opt.cursorline = true
-
--- Minimal number of screen lines to keep above and below the cursor
-vim.opt.scrolloff = 10
+vim.o.cursorline = true
 
 -- Create a vertical line in screen at the given column position
-vim.opt.colorcolumn = "100"
-
--- Highlight all matches of your search pattern in the current buffer
-vim.opt.hlsearch = true
+vim.o.colorcolumn = "100"
 
 -- Set a default border style for floating windows
-vim.opt.winborder = "single"
+vim.o.winborder = "single"
+
+-- Open files with all folds open (folding is enabled in treesitter.lua)
+vim.o.foldlevelstart = 99
+
+-- Detect .ll files as LLVM IR
+-- By default, Neovim only does this when the first line looks like LLVM IR
+vim.filetype.add({ extension = { ll = "llvm" } })

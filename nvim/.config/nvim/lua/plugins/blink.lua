@@ -1,50 +1,35 @@
 -- Completion plugin with support for LSPs, cmdline, signature help, and snippets
-return {
-	"saghen/blink.cmp",
-	version = "1.*",
-	dependencies = {
-		{
-			"L3MON4D3/LuaSnip", -- Snippet engine
-			-- Follow latest release
-			version = "2.*",
-			build = "make install_jsregexp",
-			opts = {},
-		},
-		"folke/lazydev.nvim",
+vim.pack.add({
+	-- NOTE: Must stay on version 1, because version 2 is still being developed
+	{ src = "https://github.com/saghen/blink.cmp", version = vim.version.range("1.*") },
+	{ src = "https://github.com/rafamadriz/friendly-snippets" }, -- Collection of snippets
+})
+
+require("blink.cmp").setup({
+	keymap = {
+		preset = "default", -- Mappings similar to built-in completions (`<C-y>` to accept)
+
+		-- Use Neovim's default key for signature help, instead of `<C-k>` from the preset, because
+		-- `<C-k>` is used to type special characters (`<C-k>->` for →, for example!)
+		["<C-k>"] = false,
+		["<C-s>"] = { "show_signature", "hide_signature", "fallback" },
 	},
-	opts = {
-		keymap = {
-			preset = "default", -- Mappings similar to built-in completions (`<c-y>`to accept)
+
+	-- Show a signature help window while typing arguments for a function
+	signature = { enabled = true },
+
+	sources = {
+		-- Complete Neovim's functions and plugin names in Lua files (see lazydev.lua)
+		per_filetype = {
+			lua = { inherit_defaults = true, "lazydev" },
 		},
-
-		appearance = {
-			-- 'mono' (default) for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
-			-- Adjusts spacing to ensure icons are aligned
-			nerd_font_variant = "mono",
-		},
-
-		completion = {
-			-- Only show the documentation popup when manually triggered (<ctr + space>)
-			documentation = { auto_show = false },
-		},
-
-		-- Show a signature help window while typing arguments for a function
-		signature = { enabled = true },
-
-		snippets = { preset = "luasnip" },
-
-		sources = {
-			default = { "lazydev", "lsp", "path", "snippets", "buffer" },
-			providers = {
-				lazydev = {
-					module = "lazydev.integrations.blink",
-					-- Make lazydev completions top priority (see `:h blink.cmp`)
-					score_offset = 100,
-				},
+		providers = {
+			lazydev = {
+				name = "LazyDev",
+				module = "lazydev.integrations.blink",
+				-- Make lazydev completions top priority (see `:h blink.cmp`)
+				score_offset = 100,
 			},
 		},
-
-		-- Rust fuzzy matcher ("lua" alternative available)
-		fuzzy = { implementation = "prefer_rust_with_warning" },
 	},
-}
+})

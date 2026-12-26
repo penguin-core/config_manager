@@ -103,7 +103,13 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-mod
 exec zsh -l
 ```
 
+Install the Rust language server, which Neovim uses:
+
+```bash
+rustup component add rust-analyzer
+```
+
 ### 9. Finish setup
 
 - Grant Accessibility permission to Hammerspoon.
-- Open Neovim once and let Lazy/Mason finish installing plugins and tools.
+- Open Neovim once and press `y` to install the plugins. The treesitter parsers install by themselves after that.

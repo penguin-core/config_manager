@@ -15,6 +15,16 @@ brew "zsh-syntax-highlighting"
 # Editor
 brew "neovim"
 
+# Neovim dependencies (tools used by the Neovim config)
+brew "tree-sitter-cli" # builds the treesitter parsers
+brew "gopls" # Go language server
+brew "goimports" # Go formatter, also organizes the imports
+brew "ty" # Python language server (types, go to definition)
+brew "ruff" # Python linter and formatter
+brew "lua-language-server" # Lua language server
+brew "stylua" # Lua formatter
+# NOTE: clangd, clang-format and the MLIR/TableGen language servers come with llvm (see below)
+
 # Languages / compilers
 brew "go"
 brew "python"
