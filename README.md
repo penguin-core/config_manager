@@ -83,19 +83,20 @@ stow zsh nvim hammerspoon hunk
 exec zsh -l
 ```
 
-Configs for tools not in regular use are kept in this repo but are not in the Brewfile. Install the tool first, then link its config:
-
-```bash
-stow tmux
-stow ghostty
-stow alacritty
-```
-
 Once everything works:
 
 ```bash
 rm -f ~/.zprofile.pre-stow
 ```
+
+Configs that are not in use are kept in `archive`. To use one again, install the tool first and then link its config (replace `<name>` with the name of its directory):
+
+```bash
+cd ~/config_manager/archive
+stow -t ~ <name>
+```
+
+If it becomes part of the regular setup, move its directory out of `archive` and link it like the others above.
 
 ### 8. Install Rust if needed
 

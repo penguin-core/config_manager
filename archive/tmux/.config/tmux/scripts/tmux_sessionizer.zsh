@@ -1,11 +1,30 @@
 #!/usr/bin/env zsh
 
+# Fuzzy find a directory and open it in its own tmux session (or go back to that session)
+# DEPENDENCIES: tmux, fd, fzf
+#
+# To run this script with a shortcut, add the following to ~/.zsh_functions:
+#
+# 1. In the "Define widgets" section:
+#
+# # fuzzy find a directory and open it in a tmux session
+# # DEPENDENCIES: tmux, fd, fzf
+# tmux-sessionizer-widget() {
+# 	~/.config/tmux/scripts/tmux_sessionizer.zsh </dev/tty # tmux needs a terminal for its input
+# 	zle reset-prompt
+# }
+# zle -N tmux-sessionizer-widget
+#
+# 2. In the "Set keybinds" section. Choose the keys you prefer, '^x^t' (ctrl+x, then ctrl+t) is only
+# an example. To see if some keys are already used, run: bindkey '^x^t'
+#
+# bindkey '^x^t' tmux-sessionizer-widget
+
 dirs_to_search=(
 	~/config_manager
 	~/dev
 )
 
-# NOTE: need to install fd
 dir_path=$(fd --type d . "${dirs_to_search[@]}" | fzf)
 
 # exit the script if no directory was selected
