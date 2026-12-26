@@ -8,7 +8,9 @@ brew "bat"
 brew "fd"
 brew "fzf"
 brew "hunk"
+brew "hyperfine" # measures how long a command takes
 brew "ripgrep"
+brew "tree"
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 
@@ -32,6 +34,7 @@ brew "lldb" # debugger for C, C++, Rust and Zig
 brew "go"
 brew "python"
 brew "llvm"
+brew "lld" # LLVM linker
 brew "gcc"
 brew "zig"
 
@@ -44,5 +47,6 @@ brew "pkgconf"
 # Applications
 cask "firefox"
 cask "hammerspoon"
+cask "rex-app" # terminal
 cask "visual-studio-code"
 cask "zotero"
