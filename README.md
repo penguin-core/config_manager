@@ -16,7 +16,7 @@ xcode-select --install
 
 ### 3. Install Homebrew
 
-Install Homebrew from [brew.sh](https://brew.sh), then verify:
+Install Homebrew from [brew.sh](https://brew.sh). At the end, run the commands it shows under "Next steps", so that the terminal can find `brew`. Then verify:
 
 ```bash
 brew --version
@@ -42,6 +42,7 @@ Configure Git:
 git config --global user.name "Your Name"
 git config --global user.email "your-email@example.com"
 git config --global core.editor "nvim"
+git config --global init.defaultBranch main
 gh config set editor nvim
 ```
 
@@ -74,10 +75,11 @@ If Homebrew created `~/.zprofile`, move it out of the way first:
 mv ~/.zprofile ~/.zprofile.pre-stow 2>/dev/null || true
 ```
 
-Then:
+Then link the configs. `~/.config` must exist first, otherwise `stow` links the whole directory to this repo and other apps save their files here:
 
 ```bash
-stow zsh nvim hammerspoon
+mkdir -p ~/.config
+stow zsh nvim hammerspoon hunk
 exec zsh -l
 ```
 
@@ -103,10 +105,10 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-mod
 exec zsh -l
 ```
 
-Install the Rust language server, which Neovim uses:
+Install the Rust language server, which Neovim uses, and the source code of the standard library, which the language server needs:
 
 ```bash
-rustup component add rust-analyzer
+rustup component add rust-analyzer rust-src
 ```
 
 ### 9. Finish setup
