@@ -79,7 +79,7 @@ Then link the configs. `~/.config` must exist first, otherwise `stow` links the 
 
 ```bash
 mkdir -p ~/.config
-stow zsh nvim hammerspoon hunk
+stow zsh nvim Hammerspoon2 hunk
 exec zsh -l
 ```
 
