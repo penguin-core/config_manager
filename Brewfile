@@ -46,7 +46,7 @@ brew "pkgconf"
 
 # Applications
 cask "firefox"
-cask "hammerspoon"
+cask "hammerspoon/tap/hammerspoon2"
 cask "rex-app" # terminal
 cask "visual-studio-code"
 cask "zotero"
